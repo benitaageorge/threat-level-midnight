@@ -12,8 +12,8 @@
 
 - **Project title:** Rage Box
 - **Problem statement:** Food
-- **Proposed solution:** A box that only unlocks when you scream at it. After the lid opens, it shoots out your object. :)
-- **Who benefits from this project?** Opera singers
+- **Proposed solution:** A trash can that throws out the trash you just put in.
+- **Who benefits from this project?** no one
 
 ## 3. Technical details
 
@@ -24,11 +24,11 @@
 
 ## 4. Implementation
 
-Explain how your project works. Include the main steps, architecture, and important design decisions.
+We first made the box using cardboard. Mounted the servo motor at the hinge of the lid and side of the box to control its opening and closing. We used a BTS7960 and a DC motor to push out the item from the box. Used an ultrasonic sensor to detect the object.
 
 ## 5. Setup and usage
 
-List the requirements and step-by-step instructions needed to build, install, run, or test the project.
+Requirements: Above mentioned components, breadboard, Arduino UNO
 
 ## 6. Demo
 
@@ -38,9 +38,9 @@ List the requirements and step-by-step instructions needed to build, install, ru
 
 ## 7. Challenges and future improvements
 
-- **Challenges faced:**
-- **How you addressed them:**
-- **What would you improve next?**
+- **Challenges faced:**First time working with hardware, should have anticipated backlogs during the making process.
+- **How you addressed them:**Tried our best to simplify the project, while keeping the original idea.
+- **What would you improve next?** Come up with a proper plan and breakdown of the time we have and use each period to work on each part of the project
 
 ## 8. Credits and references
 
