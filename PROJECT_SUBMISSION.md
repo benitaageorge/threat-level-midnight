@@ -19,7 +19,7 @@
 
 - **Hardware / components used:** ESP32, DC motor, BTS7960, Servo motors etc.
 - **Software / programming languages / frameworks used:** C++
-- **Sensors, boards, or modules used:** Mentioned above
+- **Sensors, boards, or modules used:**Arduino UNO, Ultrasonic sensor, BTS7960, DC motor
 - **Communication protocols / connectivity (if any):**
 
 ## 4. Implementation
@@ -50,5 +50,5 @@ List tutorials, libraries, datasets, open-source projects, and other resources u
 
 Confirm that the submitted work is your team's work and that all third-party material is appropriately credited.
 
-- **Team leader name:**
-- **Date:**
+- **Team leader name:**Benita George
+- **Date:**29/11/2026
