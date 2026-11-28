@@ -1,0 +1,100 @@
+#include <Servo.h>
+
+// ---------- Pins ----------
+#define IR       2    // IR sensor OUT
+#define BTN      4    // tactile switch to GND (backup trigger)
+#define RPWM     5    // BTS7960 RPWM (swing up)
+#define LPWM     6    // BTS7960 LPWM (swing back)
+#define BUZZER   7    // optional active buzzer
+#define EN       8    // BTS7960 R_EN and L_EN joined
+#define LID_PIN  9    // SG90 lid servo signal
+
+// ---------- Tuning ----------
+#define ITEM_SEEN   LOW    // change to HIGH if your IR module is reversed
+#define CLOSED      0      // servo angle, lid shut
+#define OPEN        110    // servo angle, lid fully open
+#define CLEAR_MS    1500   // sensor must be clear this long before the lid closes
+#define PAUSE_MS    1500   // lid stays shut with the trash inside
+#define LOCKOUT_MS  2000   // ignore the sensor after the throw
+#define UP_POWER    255    // use 200 if the motor is rated 6V or less
+#define UP_MS       150    // time to reach the stop bar
+#define DOWN_POWER  200
+#define DOWN_MS     150    // time to return to rest
+
+Servo lid;
+
+void openLid() {                  // slow open, gentler on the power supply
+  for (int a = CLOSED; a <= OPEN; a += 3) {
+    lid.write(a);
+    delay(10);
+  }
+}
+
+void closeLid() {                 // slow close, no slam
+  for (int a = OPEN; a >= CLOSED; a -= 2) {
+    lid.write(a);
+    delay(15);
+  }
+}
+
+void swingUpAndBack() {
+  analogWrite(LPWM, 0);
+  analogWrite(RPWM, UP_POWER);    // fast swing up into the stop bar
+  delay(UP_MS);
+  analogWrite(RPWM, 0);
+  delay(40);
+  analogWrite(LPWM, DOWN_POWER);  // fast return
+  delay(DOWN_MS);
+  analogWrite(LPWM, 0);
+}
+
+// Wait until the sensor has been clear for CLEAR_MS (gives up after 15 s)
+void waitForClear() {
+  unsigned long start = millis();
+  unsigned long clearSince = millis();
+  while (millis() - clearSince < CLEAR_MS && millis() - start < 15000) {
+    if (digitalRead(IR) == ITEM_SEEN) clearSince = millis();
+  }
+}
+
+void sequence() {
+  openLid();                      // 1. lid opens for the trash
+  delay(600);
+  waitForClear();                 // 2. wait until the hand has gone
+  closeLid();                     // 3. lid closes with the trash inside
+  delay(PAUSE_MS);
+
+  digitalWrite(BUZZER, HIGH);     // 4. "nope" beep, then lid opens again
+  delay(150);
+  digitalWrite(BUZZER, LOW);
+  openLid();
+  delay(600);                     // let the lid reach fully open
+
+  swingUpAndBack();               // 5. arm throws the trash out
+  delay(1500);
+  closeLid();                     // 6. lid shuts, ready for the next one
+  delay(LOCKOUT_MS);
+  waitForClear();                 // ignore the flying trash and any hands
+}
+
+void setup() {
+  pinMode(IR, INPUT);
+  pinMode(BTN, INPUT_PULLUP);
+  pinMode(BUZZER, OUTPUT);
+  pinMode(RPWM, OUTPUT);
+  pinMode(LPWM, OUTPUT);
+  pinMode(EN, OUTPUT);
+  digitalWrite(EN, HIGH);
+  analogWrite(RPWM, 0);
+  analogWrite(LPWM, 0);
+
+  lid.attach(LID_PIN);
+  lid.write(CLOSED);
+  delay(2000);
+}
+
+void loop() {
+  if (digitalRead(IR) == ITEM_SEEN || digitalRead(BTN) == LOW) {
+    sequence();
+  }
+}
